@@ -70,25 +70,9 @@ type TableOptions struct {
 }
 
 func ReadTable(input io.Reader, options TableOptions) ([]Row, string, error) {
-	raw, err := io.ReadAll(io.LimitReader(input, MaxTableBytes+1))
+	r, column, digest, err := readNamedTable(input, "results")
 	if err != nil {
 		return nil, "", err
-	}
-	if len(raw) > MaxTableBytes || !utf8.Valid(raw) {
-		return nil, "", errors.New("results must be a UTF-8 TSV of at most 8 MiB")
-	}
-	r := csv.NewReader(bytes.NewReader(bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf"))))
-	r.Comma = '\t'
-	header, err := r.Read()
-	if err != nil {
-		return nil, "", fmt.Errorf("read results header: %w", err)
-	}
-	column := make(map[string]int)
-	for i, title := range header {
-		if _, exists := column[title]; exists || !validLabel(title, 128) {
-			return nil, "", fmt.Errorf("invalid or duplicate results column %q", title)
-		}
-		column[title] = i
 	}
 	if options.IdentifierColumn == "" {
 		options.IdentifierColumn = "identifier"
@@ -142,8 +126,32 @@ func ReadTable(input io.Reader, options TableOptions) ([]Row, string, error) {
 	if len(rows) == 0 {
 		return nil, "", errors.New("results contain no data rows")
 	}
+	return rows, digest, nil
+}
+
+func readNamedTable(input io.Reader, name string) (*csv.Reader, map[string]int, string, error) {
+	raw, err := io.ReadAll(io.LimitReader(input, MaxTableBytes+1))
+	if err != nil {
+		return nil, nil, "", err
+	}
+	if len(raw) > MaxTableBytes || !utf8.Valid(raw) {
+		return nil, nil, "", fmt.Errorf("%s must be a UTF-8 TSV of at most 8 MiB", name)
+	}
+	r := csv.NewReader(bytes.NewReader(bytes.TrimPrefix(raw, []byte("\xef\xbb\xbf"))))
+	r.Comma = '\t'
+	header, err := r.Read()
+	if err != nil {
+		return nil, nil, "", fmt.Errorf("read %s header: %w", name, err)
+	}
+	columns := make(map[string]int, len(header))
+	for i, title := range header {
+		if _, exists := columns[title]; exists || !validLabel(title, 128) {
+			return nil, nil, "", fmt.Errorf("invalid or duplicate %s column %q", name, title)
+		}
+		columns[title] = i
+	}
 	digest := sha256.Sum256(raw)
-	return rows, hex.EncodeToString(digest[:]), nil
+	return r, columns, hex.EncodeToString(digest[:]), nil
 }
 
 func validLabel(value string, limit int) bool {

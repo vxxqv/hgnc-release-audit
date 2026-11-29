@@ -9,6 +9,7 @@ const { test } = require("node:test");
 const root = join(__dirname, "..");
 const bytes = (...parts) => readFileSync(join(root, ...parts));
 const receipt = JSON.parse(bytes("site", "examples", "receipt.json"));
+const pairs = JSON.parse(bytes("site", "examples", "pairs.json"));
 const sha256 = (...parts) => createHash("sha256").update(bytes(...parts)).digest("hex");
 
 test("browser receipt keeps exact downloadable evidence identities", () => {
@@ -43,4 +44,23 @@ test("strict group joins preserve exact totals and removed source lines", () => 
   assert.equal(group.before.weightSum, "5");
   assert.equal(group.after.weightSum, "3");
   assert.deepEqual(group.removedRows, [2, 3]);
+});
+
+test("paired viewer example preserves the pinned CLI receipt and both lookup outcomes", () => {
+  assert.equal(pairs.format, "hgnc-release-audit/pairs-v1");
+  assert.equal(pairs.source_manifest_sha256, sha256("examples", "pairs-sources.json"));
+  assert.equal(pairs.pairs_sha256, sha256("examples", "pairs.tsv"));
+  assert.deepEqual(pairs.comparison, { baseline: "2024-07-02", candidate: "2024-10-01" });
+  assert.deepEqual(pairs.summary, { rows: 5, needs_attention: 4 });
+  assert.deepEqual(pairs.rows.map(({ before, after }) => [before.state, after.state]), [
+    ["approved", "approved"], ["approved", "previous_symbol"],
+    ["ambiguous_supported", "ambiguous_supported"], ["mismatch", "mismatch"],
+    ["unresolved", "unresolved"],
+  ]);
+  const ambiguous = pairs.rows[2].after;
+  assert.deepEqual(ambiguous.symbol.matches.map((match) => match.id), ["HGNC:15822", "HGNC:4848"]);
+  assert.equal(ambiguous.accession.matches[0].id, "HGNC:15822");
+  const conflict = pairs.rows[3].after;
+  assert.equal(conflict.symbol.matches[0].id, "HGNC:1100");
+  assert.equal(conflict.accession.matches[0].id, "HGNC:15822");
 });

@@ -65,6 +65,7 @@ h2 { font-size: clamp(1.85rem, 3vw, 2.65rem); letter-spacing: -.027em; }
 .actions, .pager { display: flex; flex-wrap: wrap; gap: .55rem; }
 button { min-height: 2.75rem; padding: .42rem .85rem; border: 1px solid var(--muted); background: var(--surface); color: var(--ink); border-radius: .18rem; font-size: .9rem; font-weight: 650; cursor: pointer; }
 button:enabled:hover { background: var(--moss); border-color: var(--green); }
+button[aria-pressed="true"] { background: var(--moss); border-color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
 button.primary { background: var(--green); color: var(--surface); border-color: var(--green); }
 button.primary:enabled:hover { background: #253d2f; }
 button:disabled { cursor: default; opacity: .5; }
@@ -112,6 +113,9 @@ button:disabled { cursor: default; opacity: .5; }
 .key { font-size: .96rem; font-weight: 700; }
 .row-meta, .match-detail, .candidate-label { margin-top: .18rem; color: var(--muted); font-size: .77rem; line-height: 1.45; }
 .candidate-label { margin-top: .55rem; font-weight: 700; }
+.pair-id { color: var(--green); font-size: .83rem; }
+.pair-evidence-label { border-top: 1px solid var(--rule); margin-top: .25rem; padding-top: .4rem; }
+.pair-evidence-label:not(:first-of-type) { margin-top: .7rem; }
 .match-detail .accession { font-size: .74rem; }
 .match + .match { margin-top: .45rem; }
 .match strong { font-size: .94rem; }
@@ -169,4 +173,10 @@ pre { margin: .65rem 0 0; padding: .8rem; border: 1px solid var(--rule); backgro
   .cell-label { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .71rem; font-weight: 650; }
   .provenance dl { grid-template-columns: 1fr; row-gap: .2rem; }
   .provenance dd + dt { margin-top: .35rem; }
+}
+
+@media (forced-colors: active) {
+  :focus-visible { outline-color: Highlight; }
+  button[aria-pressed="true"] { border-color: Highlight; }
+  .pair-status { border: 1px solid currentColor; }
 }

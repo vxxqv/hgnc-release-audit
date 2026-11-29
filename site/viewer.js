@@ -4,6 +4,11 @@ const MAX_MIB = 32;
 const MAX_BYTES = MAX_MIB * 1024 * 1024;
 const PAGE_SIZE = 25;
 const REPORT_FORMAT = "hgnc-release-audit/report-v1";
+const PAIRS_FORMAT = "hgnc-release-audit/pairs-v1";
+const examples = {
+  audit: { button: "open-example", file: "receipt.json", label: "Worked example · synthetic input rows, archived releases" },
+  pairs: { button: "open-pair-example", file: "pairs.json", label: "Paired example · synthetic input rows, archived releases" },
+};
 const el = (id) => document.getElementById(id);
 const stateLabels = {
   unique: "Unique",
@@ -19,12 +24,21 @@ const matchLabels = {
   alias: "alias",
 };
 const kindLabels = { hgnc_id: "HGNC ID", symbol: "Symbol" };
+const pairStates = {
+  approved: { label: "Approved pair", tone: "" },
+  previous_symbol: { label: "Previous symbol", tone: "review" },
+  alias: { label: "Alias", tone: "review" },
+  ambiguous_supported: { label: "Ambiguous · ID supported", tone: "review" },
+  mismatch: { label: "Different accession", tone: "alert" },
+  unresolved: { label: "Unresolved", tone: "neutral" },
+};
 const changeLabels = {
   state_changed: "Resolution changed",
   candidate_ids_changed: "Candidate IDs changed",
   approved_symbol_changed: "Approved symbol changed",
   match_evidence_changed: "Match evidence changed",
   withdrawal_changed: "Withdrawal record changed",
+  pair_status_changed: "Pair status changed",
 };
 const formatCount = new Intl.NumberFormat("en");
 
@@ -127,6 +141,55 @@ function readGroupImpact(value, reportRows) {
   };
 }
 
+function findableText(...findings) {
+  return findings.flatMap((result) => {
+    const withdrawal = result.withdrawal;
+    const records = withdrawal ? [...result.matches, withdrawal, ...withdrawal.replacements] : result.matches;
+    return records.flatMap(({ id, symbol }) => [id, symbol]);
+  });
+}
+
+function readAuditRow(row) {
+  const before = readResolution(row?.before);
+  const after = readResolution(row?.after);
+  const identifier = requiredText(row.identifier);
+  const rowId = requiredText(row.row_id);
+  if (!Array.isArray(row.changes) || typeof row.needs_attention !== "boolean" ||
+      !Number.isSafeInteger(row.line) || row.line < 1) {
+    throw new Error("A row is missing its input line, changes, or review flag.");
+  }
+  return {
+    rowId, identifier, kind: requiredText(row.kind), line: row.line, before, after,
+    changes: textList(row.changes), review: row.needs_attention,
+    searchable: [identifier, rowId, ...findableText(before, after)].map((value) => value.toLowerCase()),
+    weight: row.weight == null ? "" : requiredText(row.weight),
+  };
+}
+
+function readPairFinding(value) {
+  if (!Object.hasOwn(pairStates, value?.state) ||
+      !Array.isArray(value.accession?.matches) || !Array.isArray(value.symbol?.matches)) {
+    throw new Error("A pair is missing its status or separate lookup evidence.");
+  }
+  return { state: value.state, accession: readResolution(value.accession), symbol: readResolution(value.symbol) };
+}
+
+function readPairRow(row) {
+  const before = readPairFinding(row?.before);
+  const after = readPairFinding(row?.after);
+  const identifier = requiredText(row.symbol);
+  const accession = requiredText(row.hgnc_id);
+  const rowId = requiredText(row.row_id);
+  const review = before.state !== "approved" || after.state !== "approved";
+  if (!Number.isSafeInteger(row.line) || row.line < 2 || row.needs_attention !== review) {
+    throw new Error("A pair has an invalid input line or review flag.");
+  }
+  const searchable = [identifier, accession, rowId, ...findableText(before.symbol, before.accession, after.symbol, after.accession)]
+    .map((value) => value.toLowerCase());
+  const changes = before.state === after.state ? [] : ["pair_status_changed"];
+  return { rowId, identifier, accession, line: row.line, before, after, changes, review, searchable };
+}
+
 function readReceipt(text) {
   let document;
   try {
@@ -135,10 +198,11 @@ function readReceipt(text) {
     throw new Error("This file is not valid JSON.");
   }
   const snapshots = document?.sources?.snapshots;
-  if (document?.format !== REPORT_FORMAT || document.sources?.provider !== "HGNC" ||
+  const isPairs = document?.format === PAIRS_FORMAT;
+  if ((!isPairs && document?.format !== REPORT_FORMAT) || document.sources?.provider !== "HGNC" ||
       document.sources.taxonomyId !== 9606 || !Array.isArray(snapshots) ||
       snapshots.length !== 2 || !Array.isArray(document.rows)) {
-    throw new Error("Expected an HGNC Release Audit report-v1 receipt.");
+    throw new Error("Expected an HGNC Release Audit report-v1 or pairs-v1 receipt.");
   }
   const beforeDate = requiredText(document.comparison?.baseline);
   const afterDate = requiredText(document.comparison?.candidate);
@@ -146,38 +210,17 @@ function readReceipt(text) {
   if (releases.some((release) => !release) || beforeDate === afterDate) {
     throw new Error("The report needs two distinct releases with matching source records.");
   }
-  const rows = document.rows.map((row) => {
-    const before = readResolution(row?.before);
-    const after = readResolution(row?.after);
-    const identifier = requiredText(row.identifier);
-    const rowId = requiredText(row.row_id);
-    if (!Array.isArray(row.changes) || typeof row.needs_attention !== "boolean" ||
-        !Number.isSafeInteger(row.line) || row.line < 1) {
-      throw new Error("A row is missing its input line, changes, or review flag.");
-    }
-    const changes = textList(row.changes);
-    const searchable = [
-      identifier, rowId,
-      ...[before, after].flatMap((result) => [
-        ...result.matches.flatMap(({ id, symbol }) => [id, symbol]),
-        ...[...(result.withdrawal?.replacements ?? []), ...(result.withdrawal ? [result.withdrawal] : [])]
-          .flatMap(({ id, symbol }) => [id, symbol]),
-      ]),
-    ].map((value) => value.toLowerCase());
-    return {
-      rowId, identifier, kind: requiredText(row.kind), line: row.line, before, after, changes,
-      review: row.needs_attention, searchable,
-      weight: row.weight == null ? "" : requiredText(row.weight),
-    };
-  });
+  const rows = document.rows.map(isPairs ? readPairRow : readAuditRow);
   const summary = document.summary;
-  if (summary?.rows !== rows.length || summary.changed !== rows.filter((row) => row.changes.length).length ||
+  const changed = rows.filter((row) => row.changes.length).length;
+  if (summary?.rows !== rows.length || (!isPairs && summary.changed !== changed) ||
       summary.needs_attention !== rows.filter((row) => row.review).length) {
     throw new Error("The report totals do not match its row records.");
   }
-  const groupImpact = readGroupImpact(document.group_impact, rows);
+  const groupImpact = isPairs ? null : readGroupImpact(document.group_impact, rows);
+  const releaseLabels = isPairs ? ["Baseline", "Candidate"] : ["Earlier", "Later"];
   const files = releases.flatMap((release, index) => {
-    const prefix = index === 0 ? "Earlier" : "Later";
+    const prefix = releaseLabels[index];
     return ["approved", "withdrawn"].flatMap((name) => {
       const source = release[name];
       return [
@@ -187,10 +230,12 @@ function readReceipt(text) {
     });
   }).filter(([, value]) => typeof value === "string" && value);
   return {
-    before: beforeDate, after: afterDate, rows, summary, groupImpact,
+    isPairs, releaseLabels, before: beforeDate, after: afterDate, rows, groupImpact,
+    summary: { rows: summary.rows, changed, needs_attention: summary.needs_attention },
     provenance: [
       ["Source manifest SHA-256", requiredText(document.source_manifest_sha256)],
-      ["Results table SHA-256", requiredText(document.results_sha256)],
+      isPairs ? ["Pair table SHA-256", requiredText(document.pairs_sha256)] :
+        ["Results table SHA-256", requiredText(document.results_sha256)],
       ...(groupImpact ? [["Membership table SHA-256", groupImpact.sha256]] : []),
       ...files,
     ],
@@ -222,9 +267,7 @@ function annotationRecord({ id, symbol, status }) {
   return item;
 }
 
-function renderResolution(label, result) {
-  const cell = makeCell(label);
-  cell.append(create("span", stateLabels[result.state], `pill state ${stateClass(result.state)}`));
+function appendRecords(cell, result) {
   if (result.matches.length) {
     const list = create("ul");
     for (const candidate of result.matches) {
@@ -252,6 +295,24 @@ function renderResolution(label, result) {
       cell.append(list);
     }
   }
+}
+
+function renderResolution(label, result) {
+  const cell = makeCell(label);
+  cell.append(create("span", stateLabels[result.state], `pill state ${stateClass(result.state)}`));
+  appendRecords(cell, result);
+  return cell;
+}
+
+function renderPairFinding(label, result) {
+  const cell = makeCell(label);
+  const { label: status, tone } = pairStates[result.state];
+  cell.append(create("span", status, `pill state pair-status ${tone}`));
+  for (const [heading, finding] of [["Symbol candidates", result.symbol], ["Supplied accession", result.accession]]) {
+    cell.append(create("p", heading, "candidate-label pair-evidence-label"));
+    if (!finding.matches.length) cell.append(create("p", stateLabels[finding.state], "match-detail"));
+    appendRecords(cell, finding);
+  }
   return cell;
 }
 
@@ -259,8 +320,13 @@ function renderRow(row) {
   const tr = create("tr");
   tr.setAttribute("role", "row");
   const input = makeCell("Input row", "row-id");
-  const kindLabel = Object.hasOwn(kindLabels, row.kind) ? kindLabels[row.kind] : row.kind;
-  input.append(create("div", row.identifier, "key"), create("p", `Row ${row.rowId} · ${kindLabel} · line ${row.line}`, "row-meta"));
+  input.append(create("div", row.identifier, "key"));
+  if (active.isPairs) {
+    input.append(create("span", row.accession, "accession pair-id"), create("p", `Row ${row.rowId} · line ${row.line}`, "row-meta"));
+  } else {
+    const kindLabel = Object.hasOwn(kindLabels, row.kind) ? kindLabels[row.kind] : row.kind;
+    input.append(create("p", `Row ${row.rowId} · ${kindLabel} · line ${row.line}`, "row-meta"));
+  }
   if (row.weight) input.append(create("p", `Weight · ${row.weight}`, "row-meta"));
   const change = makeCell("Change", "change");
   const outcomes = row.changes.map((value) => create("span", labelChange(value), "pill"));
@@ -269,7 +335,9 @@ function renderRow(row) {
   const indicators = create("div", "", "indicators");
   indicators.append(...outcomes);
   change.append(indicators);
-  tr.append(input, renderResolution("Earlier release", row.before), renderResolution("Later release", row.after), change);
+  const renderFinding = active.isPairs ? renderPairFinding : renderResolution;
+  const [before, after] = active.releaseLabels.map((label) => `${label} release`);
+  tr.append(input, renderFinding(before, row.before), renderFinding(after, row.after), change);
   return tr;
 }
 
@@ -358,13 +426,23 @@ function showGroups(impact) {
   renderGroup();
 }
 
-function showReceipt(receipt, source) {
+function showReceipt(receipt, source, selectedExample) {
   active = receipt;
+  for (const [name, example] of Object.entries(examples)) {
+    el(example.button).setAttribute("aria-pressed", String(name === selectedExample));
+  }
   el("report-source").textContent = source;
+  for (const [index, side] of ["before", "after"].entries()) {
+    const label = `${receipt.releaseLabels[index]} release`;
+    el(`label-${side}`).textContent = label;
+    el(`column-${side}`).textContent = label;
+  }
   el("release-before").textContent = receipt.before;
   el("release-after").textContent = receipt.after;
   el("total-rows").textContent = formatCount.format(receipt.summary.rows);
   el("changed-rows").textContent = formatCount.format(receipt.summary.changed);
+  el("changed-label").textContent = receipt.isPairs ? "Pairs with status changes" : "Rows with changes";
+  el("changed-option").textContent = receipt.isPairs ? "Pair status changed" : "Changed rows";
   el("review-option").textContent = `Rows needing review (${formatCount.format(receipt.summary.needs_attention)})`;
   el("provenance-fields").replaceChildren(...receipt.provenance.flatMap(([label, value]) => [
     create("dt", label), create("dd", value),
@@ -374,6 +452,7 @@ function showReceipt(receipt, source) {
   showGroups(receipt.groupImpact);
   el("row-filter").value = "all";
   el("row-search").value = "";
+  el("row-search").placeholder = receipt.isPairs ? "e.g. HGNC:15822" : "e.g. HGNC:16021";
   pageIndex = 0;
   el("report").hidden = false;
   el("empty").hidden = true;
@@ -404,29 +483,29 @@ el("local-receipt").addEventListener("change", async (event) => {
   }
 });
 
-async function loadExample(initial = false) {
+async function loadExample(name, initial = false) {
   const request = ++loadVersion;
-  el("open-example").disabled = true;
+  const example = examples[name];
   showNotice("");
   try {
-    const response = await fetch("./examples/receipt.json", { credentials: "omit" });
+    const response = await fetch(`./examples/${example.file}`, { credentials: "omit" });
     if (!response.ok) throw new Error("Example receipt unavailable.");
     const receipt = readReceipt(await response.text());
-    if (request === loadVersion) showReceipt(receipt, "Worked example · synthetic input rows, archived releases");
+    if (request === loadVersion) showReceipt(receipt, example.label, name);
   } catch {
     if (request === loadVersion && !initial) {
       showNotice("The example could not be loaded. Open a local receipt to continue.", true);
     }
-  } finally {
-    el("open-example").disabled = false;
   }
 }
 
-el("open-example").addEventListener("click", () => loadExample());
+for (const [name, example] of Object.entries(examples)) {
+  el(example.button).addEventListener("click", () => loadExample(name));
+}
 el("group-select").addEventListener("change", renderGroup);
 el("row-filter").addEventListener("change", () => { pageIndex = 0; renderRows(); });
 el("row-search").addEventListener("input", () => { pageIndex = 0; renderRows(); });
 el("prev-page").addEventListener("click", () => { pageIndex -= 1; renderRows(); });
 el("next-page").addEventListener("click", () => { pageIndex += 1; renderRows(); });
 
-if (location.protocol === "https:" || location.protocol === "http:") loadExample(true);
+if (location.protocol === "https:" || location.protocol === "http:") loadExample("audit", true);

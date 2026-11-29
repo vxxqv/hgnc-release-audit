@@ -45,7 +45,8 @@
         <div class="actions">
           <button id="open-local" type="button" class="primary" aria-describedby="local-note">Open receipt</button>
           <input id="local-receipt" type="file" accept=".json,application/json" hidden>
-          <button id="open-example" type="button">Load example</button>
+          <button id="open-example" type="button" aria-pressed="false">Load example</button>
+          <button id="open-pair-example" type="button" aria-pressed="false">Load paired example</button>
         </div>
       </div>
       <p class="local-note" id="local-note">Your file stays on this device.</p>
@@ -55,10 +56,10 @@
 
       <div id="report" hidden>
         <dl class="release-strip">
-          <div><dt>Earlier release</dt><dd id="release-before"></dd></div>
-          <div><dt>Later release</dt><dd id="release-after"></dd></div>
+          <div><dt id="label-before">Earlier release</dt><dd id="release-before"></dd></div>
+          <div><dt id="label-after">Later release</dt><dd id="release-after"></dd></div>
           <div><dt>Input rows</dt><dd id="total-rows"></dd></div>
-          <div><dt>Rows with changes</dt><dd id="changed-rows"></dd></div>
+          <div><dt id="changed-label">Rows with changes</dt><dd id="changed-rows"></dd></div>
         </dl>
 
         <section id="group-impact" class="group-impact" aria-labelledby="group-title" hidden>
@@ -84,7 +85,7 @@
           <div class="filter-field"><label for="row-filter">Show rows</label>
             <select id="row-filter">
               <option value="all">All rows</option>
-              <option value="changed">Changed rows</option>
+              <option value="changed" id="changed-option">Changed rows</option>
               <option value="review" id="review-option">Rows needing review</option>
             </select>
           </div>
@@ -96,8 +97,8 @@
         <table class="comparison" role="table" aria-label="Release comparison by input row">
           <thead role="rowgroup"><tr role="row">
             <th scope="col" role="columnheader">Input row</th>
-            <th scope="col" role="columnheader">Earlier release</th>
-            <th scope="col" role="columnheader">Later release</th>
+            <th scope="col" role="columnheader" id="column-before">Earlier release</th>
+            <th scope="col" role="columnheader" id="column-after">Later release</th>
             <th scope="col" role="columnheader">Change</th>
           </tr></thead>
           <tbody id="report-rows" role="rowgroup"></tbody>
@@ -140,6 +141,10 @@
           <h3 id="verify-title">Verify a saved receipt</h3>
           <p>Replay the audit against the original inputs and check that the generated JSON matches the saved receipt byte for byte.</p>
           <pre><code>./hgnc-release-audit verify --manifest examples/sources.json --sources /path/to/archives --results examples/results.tsv --memberships examples/memberships.tsv --receipt receipt.json</code></pre>
+        </section>
+        <section aria-labelledby="pairs-title">
+          <h3 id="pairs-title">Check exported identifier pairs</h3>
+          <p>Use <code>check-pairs</code> on a table with both <code>symbol</code> and <code>hgnc_id</code>. The viewer shows the pairing status alongside each lookup, so you can see conflicts even when both identifiers resolve on their own. <a href="https://github.com/vxxqv/hgnc-release-audit/blob/main/docs/check-pairs.md">Run the paired example</a>.</p>
         </section>
         <section aria-labelledby="groups-title">
           <h3 id="groups-title">Audit a fixed group join</h3>

@@ -1,0 +1,362 @@
+{
+  "format": "hgnc-release-audit/pairs-v1",
+  "source_manifest_sha256": "07c13062035d52a6b7cf3bff642b386824757402627de0a4c25d60ff4640f41f",
+  "pairs_sha256": "ce6c6d2f57c036810aef73e3f3f5adb815e0ee2873cfb93fc2192c6ad697bdd8",
+  "sources": {
+    "format": "hgnc-release-audit/sources-v1",
+    "provider": "HGNC",
+    "taxonomyId": 9606,
+    "license": "CC0-1.0",
+    "archive": "https://www.genenames.org/download/archive/",
+    "licenseUrl": "https://www.genenames.org/about/license/",
+    "snapshots": [
+      {
+        "date": "2024-07-02",
+        "approved": {
+          "file": "hgnc_complete_set_2024-07-02.txt",
+          "generation": "1727794489558035",
+          "bytes": 16571504,
+          "sha256": "3113b8720ea7ffec15298b1ad2eac99251a800636d5c73ae68ed88c842943221",
+          "md5Base64": "/wzM13FSmrLspmkHng3JJg=="
+        },
+        "withdrawn": {
+          "file": "withdrawn_2024-07-02.txt",
+          "generation": "1727794473120450",
+          "bytes": 252023,
+          "sha256": "22de568c1d3586f632a96226ae9c31aa512dc8e061ab4c3e8299686e7184a838",
+          "md5Base64": "5f8+tK5LOvK0nTc+G1ZuCA=="
+        }
+      },
+      {
+        "date": "2024-10-01",
+        "approved": {
+          "file": "hgnc_complete_set_2024-10-01.txt",
+          "generation": "1729278070886076",
+          "bytes": 16204004,
+          "sha256": "517a9f4e3dff5a2d5b4fe806f955a2714797a2877b43efd0a6baa0ac4f1ecb6e",
+          "md5Base64": "xmDUj+LCxK+ef9lpRiDDxA=="
+        },
+        "withdrawn": {
+          "file": "withdrawn_2024-10-01.tsv",
+          "generation": "1727794484232390",
+          "bytes": 253407,
+          "sha256": "c31dddc1d51163bcb4df3fbcfb3f8a7107eb9e36e057e9a7cfc373205691d8a7",
+          "md5Base64": "euFCNWkXyVSOclRx7HnJhg=="
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "baseline": "2024-07-02",
+    "candidate": "2024-10-01"
+  },
+  "rows": [
+    {
+      "row_id": "approved",
+      "line": 2,
+      "symbol": "BRCA1",
+      "hgnc_id": "HGNC:1100",
+      "before": {
+        "state": "approved",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "after": {
+        "state": "approved",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "needs_attention": false
+    },
+    {
+      "row_id": "rename",
+      "line": 3,
+      "symbol": "C2orf50",
+      "hgnc_id": "HGNC:26324",
+      "before": {
+        "state": "approved",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:26324",
+              "symbol": "C2orf50",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:26324",
+              "symbol": "C2orf50",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "after": {
+        "state": "previous_symbol",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:26324",
+              "symbol": "CIMIP5",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:26324",
+              "symbol": "CIMIP5",
+              "matchedBy": [
+                "previous_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "needs_attention": true
+    },
+    {
+      "row_id": "ambiguous",
+      "line": 4,
+      "symbol": "OXR1",
+      "hgnc_id": "HGNC:15822",
+      "before": {
+        "state": "ambiguous_supported",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "ambiguous",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            },
+            {
+              "id": "HGNC:4848",
+              "symbol": "HCRTR1",
+              "matchedBy": [
+                "alias"
+              ]
+            }
+          ]
+        }
+      },
+      "after": {
+        "state": "ambiguous_supported",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "ambiguous",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            },
+            {
+              "id": "HGNC:4848",
+              "symbol": "HCRTR1",
+              "matchedBy": [
+                "alias"
+              ]
+            }
+          ]
+        }
+      },
+      "needs_attention": true
+    },
+    {
+      "row_id": "conflicting",
+      "line": 5,
+      "symbol": "BRCA1",
+      "hgnc_id": "HGNC:15822",
+      "before": {
+        "state": "mismatch",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "after": {
+        "state": "mismatch",
+        "accession": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:15822",
+              "symbol": "OXR1",
+              "matchedBy": [
+                "stable_id"
+              ]
+            }
+          ]
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "needs_attention": true
+    },
+    {
+      "row_id": "unknown",
+      "line": 6,
+      "symbol": "BRCA1",
+      "hgnc_id": "HGNC:0",
+      "before": {
+        "state": "unresolved",
+        "accession": {
+          "state": "not_seen",
+          "matches": []
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "after": {
+        "state": "unresolved",
+        "accession": {
+          "state": "not_seen",
+          "matches": []
+        },
+        "symbol": {
+          "state": "unique",
+          "matches": [
+            {
+              "id": "HGNC:1100",
+              "symbol": "BRCA1",
+              "matchedBy": [
+                "approved_symbol"
+              ]
+            }
+          ]
+        }
+      },
+      "needs_attention": true
+    }
+  ],
+  "summary": {
+    "rows": 5,
+    "needs_attention": 4
+  }
+}

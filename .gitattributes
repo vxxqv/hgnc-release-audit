@@ -1,3 +1,4 @@
-examples/pairs.tsv text eol=lf
-examples/pairs-sources.json text eol=lf
-site/examples/pairs.json text eol=lf
+# Preserve the exact bytes used to verify the saved example receipts.
+examples/*.tsv text eol=lf
+examples/*.json text eol=lf
+site/examples/*.json text eol=lf

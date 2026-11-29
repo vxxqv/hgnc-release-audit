@@ -31,8 +31,8 @@ func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 func run(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 || args[0] == "--help" || args[0] == "-h" {
-		fmt.Fprintln(stdout, "Usage: hgnc-release-audit audit [flags] | verify [flags] | --version")
-		fmt.Fprintln(stdout, "Compare a saved table across two pinned local HGNC releases.")
+		fmt.Fprintln(stdout, "Usage: hgnc-release-audit audit [flags] | check-pairs [flags] | verify [flags] | --version")
+		fmt.Fprintln(stdout, "Compare a saved table or identifier pairs across two pinned local HGNC releases.")
 		if len(args) == 0 {
 			return 2
 		}
@@ -47,6 +47,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	switch args[0] {
 	case "audit":
 		status, err = runAudit(args[1:], stdout, stderr)
+	case "check-pairs":
+		status, err = runCheckPairs(args[1:], stdout, stderr)
 	case "verify":
 		status, err = runVerify(args[1:], stdout, stderr)
 	default:
@@ -62,10 +64,15 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return status
 }
 
-func addInputs(flags *flag.FlagSet) *inputs {
+func addReferenceInputs(flags *flag.FlagSet) *inputs {
 	paths := new(inputs)
 	flags.StringVar(&paths.manifest, "manifest", "", "JSON manifest with approved and withdrawn file checksums")
 	flags.StringVar(&paths.sources, "sources", "", "directory containing the pinned archive files")
+	return paths
+}
+
+func addInputs(flags *flag.FlagSet) *inputs {
+	paths := addReferenceInputs(flags)
 	flags.StringVar(&paths.results, "results", "", "input results table (UTF-8 TSV)")
 	flags.StringVar(&paths.memberships, "memberships", "", "optional group_id and hgnc_id membership TSV")
 	return paths
@@ -94,16 +101,7 @@ func runAudit(args []string, stdout, stderr io.Writer) (int, error) {
 	if err != nil {
 		return 2, err
 	}
-	payload, err := encode(report)
-	if err != nil {
-		return 2, err
-	}
-	if *output == "" {
-		_, err = stdout.Write(payload)
-	} else {
-		err = createFile(*output, payload)
-	}
-	if err != nil {
+	if err := writeReport(stdout, *output, report); err != nil {
 		return 2, err
 	}
 	if *gate && report.Summary.NeedsAttention > 0 {
@@ -116,6 +114,7 @@ func runVerify(args []string, stdout, stderr io.Writer) (int, error) {
 	flags := flag.NewFlagSet("verify", flag.ContinueOnError)
 	flags.SetOutput(stderr)
 	paths := addInputs(flags)
+	pairs := flags.String("pairs", "", "input symbol and hgnc_id TSV for a check-pairs report")
 	receipt := flags.String("receipt", "", "saved JSON audit report")
 	if err := flags.Parse(args); err != nil {
 		return 2, err
@@ -143,8 +142,25 @@ func runVerify(args []string, stdout, stderr io.Writer) (int, error) {
 			IncludePreviousSymbols bool `json:"includePreviousSymbols"`
 		} `json:"group_impact"`
 	}
-	if err := json.Unmarshal(raw, &metadata); err != nil || metadata.Format != audit.Format {
-		return 2, fmt.Errorf("expected a %s JSON report", audit.Format)
+	if err := json.Unmarshal(raw, &metadata); err != nil || (metadata.Format != audit.Format && metadata.Format != audit.PairsFormat) {
+		return 2, fmt.Errorf("expected a %s or %s JSON report", audit.Format, audit.PairsFormat)
+	}
+	if metadata.Format == audit.PairsFormat {
+		if *pairs == "" || paths.results != "" || paths.memberships != "" {
+			return 2, errors.New("supply --pairs without --results or --memberships for a pair report")
+		}
+		report, err := buildPairReport(*paths, *pairs, metadata.Comparison)
+		if err != nil {
+			return 2, err
+		}
+		if err := requireReproduction(raw, report); err != nil {
+			return 2, err
+		}
+		fmt.Fprintf(stdout, "Verified all identifier pairs in the %d-row table against both archived releases.\n", report.Summary.Rows)
+		return 0, nil
+	}
+	if *pairs != "" {
+		return 2, errors.New("supply --results without --pairs for an audit report")
 	}
 	if (metadata.GroupImpact != nil) != (paths.memberships != "") {
 		return 2, errors.New("supply --memberships exactly when the saved report used a membership table")
@@ -154,12 +170,8 @@ func runVerify(args []string, stdout, stderr io.Writer) (int, error) {
 	if err != nil {
 		return 2, err
 	}
-	reproduced, err := encode(report)
-	if err != nil {
+	if err := requireReproduction(raw, report); err != nil {
 		return 2, err
-	}
-	if !bytes.Equal(reproduced, raw) {
-		return 2, errors.New("report differs from the audit reproduced using the supplied inputs")
 	}
 	fmt.Fprintf(stdout, "Verified %d result rows against both archived releases.\n", report.Summary.Rows)
 	return 0, nil
@@ -182,20 +194,7 @@ func buildReport(paths inputs, comparison audit.Comparison, options audit.TableO
 	if previous && paths.memberships == "" {
 		return report, errors.New("--include-previous-symbols requires --memberships")
 	}
-	manifestFile, err := openRegular(paths.manifest)
-	if err != nil {
-		return report, err
-	}
-	defer manifestFile.Close()
-	manifest, manifestHash, err := snapshot.ReadManifest(manifestFile)
-	if err != nil {
-		return report, err
-	}
-	before, err := manifest.Find(comparison.Baseline)
-	if err != nil {
-		return report, err
-	}
-	after, err := manifest.Find(comparison.Candidate)
+	manifest, manifestHash, err := readComparisonManifest(paths.manifest, comparison)
 	if err != nil {
 		return report, err
 	}
@@ -208,24 +207,14 @@ func buildReport(paths inputs, comparison audit.Comparison, options audit.TableO
 	if err != nil {
 		return report, err
 	}
-	root, err := os.OpenRoot(paths.sources)
+	baseline, candidate, err := loadComparison(paths.sources, manifest.Snapshots[0], manifest.Snapshots[1])
 	if err != nil {
 		return report, err
-	}
-	defer root.Close()
-	baseline, err := loadRelease(root, before)
-	if err != nil {
-		return report, fmt.Errorf("baseline %s: %w", before.Date, err)
-	}
-	candidate, err := loadRelease(root, after)
-	if err != nil {
-		return report, fmt.Errorf("candidate %s: %w", after.Date, err)
 	}
 	summary, err := audit.AssessRows(rows, baseline, candidate)
 	if err != nil {
 		return report, err
 	}
-	manifest.Snapshots = []snapshot.Release{before, after}
 	var groupImpact *audit.GroupImpact
 	if paths.memberships != "" {
 		groupImpact, err = compareMemberships(paths.memberships, rows, previous)
@@ -237,6 +226,45 @@ func buildReport(paths inputs, comparison audit.Comparison, options audit.TableO
 		Format: audit.Format, SourceManifestSHA256: manifestHash, ResultsSHA256: resultsHash,
 		Sources: manifest, Comparison: comparison, Rows: rows, Summary: summary, Options: options, GroupImpact: groupImpact,
 	}, nil
+}
+
+func readComparisonManifest(path string, comparison audit.Comparison) (snapshot.Manifest, string, error) {
+	file, err := openRegular(path)
+	if err != nil {
+		return snapshot.Manifest{}, "", err
+	}
+	defer file.Close()
+	manifest, hash, err := snapshot.ReadManifest(file)
+	if err != nil {
+		return snapshot.Manifest{}, "", err
+	}
+	before, err := manifest.Find(comparison.Baseline)
+	if err != nil {
+		return snapshot.Manifest{}, "", err
+	}
+	after, err := manifest.Find(comparison.Candidate)
+	if err != nil {
+		return snapshot.Manifest{}, "", err
+	}
+	manifest.Snapshots = []snapshot.Release{before, after}
+	return manifest, hash, nil
+}
+
+func loadComparison(directory string, before, after snapshot.Release) (*hgnc.Release, *hgnc.Release, error) {
+	root, err := os.OpenRoot(directory)
+	if err != nil {
+		return nil, nil, err
+	}
+	defer root.Close()
+	baseline, err := loadRelease(root, before)
+	if err != nil {
+		return nil, nil, fmt.Errorf("baseline %s: %w", before.Date, err)
+	}
+	candidate, err := loadRelease(root, after)
+	if err != nil {
+		return nil, nil, fmt.Errorf("candidate %s: %w", after.Date, err)
+	}
+	return baseline, candidate, nil
 }
 
 func compareMemberships(path string, rows []audit.Row, previous bool) (*audit.GroupImpact, error) {
@@ -286,7 +314,7 @@ func openRegular(path string) (*os.File, error) {
 	return os.Open(path)
 }
 
-func encode(report audit.Report) ([]byte, error) {
+func encode(report any) ([]byte, error) {
 	data, err := json.MarshalIndent(report, "", "  ")
 	if err != nil {
 		return nil, err
@@ -295,6 +323,29 @@ func encode(report audit.Report) ([]byte, error) {
 		return nil, errors.New("report exceeds 32 MiB; split the results table")
 	}
 	return append(data, '\n'), nil
+}
+
+func writeReport(stdout io.Writer, output string, report any) error {
+	payload, err := encode(report)
+	if err != nil {
+		return err
+	}
+	if output != "" {
+		return createFile(output, payload)
+	}
+	_, err = stdout.Write(payload)
+	return err
+}
+
+func requireReproduction(saved []byte, report any) error {
+	reproduced, err := encode(report)
+	if err != nil {
+		return err
+	}
+	if !bytes.Equal(reproduced, saved) {
+		return errors.New("report differs from the audit reproduced using the supplied inputs")
+	}
+	return nil
 }
 
 func createFile(path string, data []byte) error {

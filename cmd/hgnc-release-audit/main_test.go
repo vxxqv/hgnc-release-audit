@@ -37,12 +37,12 @@ func mockInputs(t *testing.T) (string, []string) {
 		Snapshots: []snapshot.Release{
 			{
 				Date:      "2025-01-01",
-				Approved:  makeSource("first.tsv", approvedHeader+"HGNC:70\tOLD\tApproved\t\t\nHGNC:80\tOTHER\tApproved\t\t\n"),
+				Approved:  makeSource("first.tsv", approvedHeader+"HGNC:70\tOLD\tApproved\t\t\nHGNC:80\tOTHER\tApproved\t\t\nHGNC:55\tSAME\tApproved\t\tALT\n"),
 				Withdrawn: makeSource("first-withdrawn.tsv", withdrawnHeader),
 			},
 			{
 				Date:      "2026-01-01",
-				Approved:  makeSource("later.tsv", approvedHeader+"HGNC:70\tNEW\tApproved\tOLD\tSHARED\nHGNC:90\tSOME\tApproved\t\tSHARED\n"),
+				Approved:  makeSource("later.tsv", approvedHeader+"HGNC:70\tNEW\tApproved\tOLD\tSHARED\nHGNC:90\tSOME\tApproved\t\tSHARED\nHGNC:55\tSAME\tApproved\t\tALT\n"),
 				Withdrawn: makeSource("later-withdrawn.tsv", withdrawnHeader+"HGNC:80\tEntry Withdrawn\tOTHER\t\n"),
 			},
 		},

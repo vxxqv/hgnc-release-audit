@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="Compare human gene identifier evidence across two pinned HGNC releases. Open a locally generated audit receipt or explore a worked example.">
+  <meta name="theme-color" content="#f4f1e8">
+  <title>HGNC Release Audit</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./viewer.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="./"><span class="brand-mark" aria-hidden="true"></span> HGNC Release Audit</a>
+      <nav aria-label="Main">
+        <a href="#viewer">Viewer</a>
+        <a href="#guide">CLI guide</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="shell" tabindex="-1">
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Human gene nomenclature</p>
+        <h1 id="page-title">See which annotations changed.</h1>
+        <p class="lede">Compare the same result rows against two pinned HGNC releases. Trace renames, review ambiguous matches, and keep every original identifier in view.</p>
+      </div>
+      <aside class="intro-note" aria-label="Viewer scope">
+        <strong>Read a saved receipt</strong>
+        <p>The command-line tool generates the receipt. Your browser displays the recorded evidence and keeps selected files on this device.</p>
+        <a href="#guide">Generate a receipt <span aria-hidden="true">↓</span></a>
+      </aside>
+    </section>
+
+    <section id="viewer" class="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-head">
+        <div>
+          <h2 id="viewer-title">Release comparison</h2>
+          <p id="report-source">Open a receipt or inspect the worked example.</p>
+        </div>
+        <div class="actions">
+          <button id="open-local" type="button" class="primary" aria-describedby="local-note">Open receipt</button>
+          <input id="local-receipt" type="file" accept=".json,application/json" hidden>
+          <button id="open-example" type="button">Load example</button>
+        </div>
+      </div>
+      <p class="local-note" id="local-note">Your file stays on this device.</p>
+      <p class="notice" id="notice" role="status"></p>
+      <noscript><p class="notice">Enable JavaScript to inspect a receipt in this browser. The CLI guide is available below.</p></noscript>
+      <div id="empty" class="blank"><p>A saved receipt shows the input row, its resolution in each release, and the match evidence.</p></div>
+
+      <div id="report" hidden>
+        <dl class="release-strip">
+          <div><dt>Earlier release</dt><dd id="release-before"></dd></div>
+          <div><dt>Later release</dt><dd id="release-after"></dd></div>
+          <div><dt>Input rows</dt><dd id="total-rows"></dd></div>
+          <div><dt>Rows with changes</dt><dd id="changed-rows"></dd></div>
+        </dl>
+
+        <section id="group-impact" class="group-impact" aria-labelledby="group-title" hidden>
+          <div class="group-head">
+            <div>
+              <h3 id="group-title">Fixed group joins</h3>
+              <p id="group-policy"></p>
+            </div>
+            <div id="group-picker" class="filter-field" hidden>
+              <label for="group-select">Membership group</label>
+              <select id="group-select"></select>
+            </div>
+          </div>
+          <div id="group-result" aria-live="polite"></div>
+          <details id="group-lines">
+            <summary>Joined input lines</summary>
+            <p>Numbers refer to physical lines in the original results TSV.</p>
+            <dl id="group-evidence"></dl>
+          </details>
+        </section>
+
+        <div class="filters">
+          <div class="filter-field"><label for="row-filter">Show rows</label>
+            <select id="row-filter">
+              <option value="all">All rows</option>
+              <option value="changed">Changed rows</option>
+              <option value="review" id="review-option">Rows needing review</option>
+            </select>
+          </div>
+          <div class="filter-field"><label for="row-search">Find an identifier or row</label>
+            <input id="row-search" type="search" placeholder="e.g. HGNC:16021" autocomplete="off" maxlength="256">
+          </div>
+        </div>
+
+        <table class="comparison" role="table" aria-label="Release comparison by input row">
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">Input row</th>
+            <th scope="col" role="columnheader">Earlier release</th>
+            <th scope="col" role="columnheader">Later release</th>
+            <th scope="col" role="columnheader">Change</th>
+          </tr></thead>
+          <tbody id="report-rows" role="rowgroup"></tbody>
+        </table>
+        <p id="no-rows" class="blank" hidden>No input rows match this filter.</p>
+        <div class="table-foot">
+          <p id="row-range" aria-live="polite" aria-atomic="true"></p>
+          <div class="pager">
+            <button id="prev-page" type="button" aria-label="Previous page">Previous</button>
+            <button id="next-page" type="button" aria-label="Next page">Next</button>
+          </div>
+        </div>
+        <details id="provenance" class="provenance" hidden>
+          <summary>Source files and fingerprints</summary>
+          <dl id="provenance-fields"></dl>
+        </details>
+      </div>
+    </section>
+
+    <section id="guide" class="guide" aria-labelledby="guide-title">
+      <div class="guide-title">
+        <p class="eyebrow">Command line</p>
+        <h2 id="guide-title">Generate a receipt</h2>
+        <p>Use a pinned manifest, the archived HGNC files it lists, and a tab-separated results table. Keep those inputs with the receipt so the comparison can be reproduced.</p>
+      </div>
+      <div class="guide-content">
+        <section aria-labelledby="install-title">
+          <h3 id="install-title">Build from source</h3>
+          <p>From the repository root, use Go 1.25 or newer.</p>
+          <pre><code>go build ./cmd/hgnc-release-audit</code></pre>
+        </section>
+        <section aria-labelledby="audit-title">
+          <h3 id="audit-title">Compare two releases</h3>
+          <p>Supply the directory holding the files pinned in the manifest. The example TSV uses <code>row_id</code>, <code>kind</code> (<code>symbol</code> or <code>hgnc_id</code>), and <code>identifier</code>. Extra columns are permitted. If <code>row_id</code> is absent, the audit uses the input line number.</p>
+          <pre><code>./hgnc-release-audit audit --manifest examples/sources.json --sources /path/to/archives --baseline 2024-10-01 --candidate 2026-10-06 --results examples/results.tsv --memberships examples/memberships.tsv --output receipt.json</code></pre>
+          <p>On Windows, run <code>.\hgnc-release-audit.exe</code>. Omit <code>--output</code> to write JSON to standard output. Add <code>--fail-on-attention</code> to write the receipt and exit with status <code>1</code> when any row needs review. The audit exits with <code>2</code> on errors.</p>
+        </section>
+        <section aria-labelledby="verify-title">
+          <h3 id="verify-title">Verify a saved receipt</h3>
+          <p>Replay the audit against the original inputs and check that the generated JSON matches the saved receipt byte for byte.</p>
+          <pre><code>./hgnc-release-audit verify --manifest examples/sources.json --sources /path/to/archives --results examples/results.tsv --memberships examples/memberships.tsv --receipt receipt.json</code></pre>
+        </section>
+        <section aria-labelledby="groups-title">
+          <h3 id="groups-title">Audit a fixed group join</h3>
+          <p>The optional <code>--memberships</code> file uses <code>group_id</code> and <code>hgnc_id</code> columns. Each release resolves the input rows independently before joining to the same group list. The receipt shows which lines entered or left the join, with exact sums when a <code>weight</code> column supplies every joined weight.</p>
+          <p>Stable accessions and unique approved symbols qualify by default. Add <code>--include-previous-symbols</code> to admit unambiguous previous-symbol matches. When verifying the receipt, supply the same <code>--memberships</code> file.</p>
+        </section>
+        <section aria-labelledby="evidence-title">
+          <h3 id="evidence-title">Read the evidence</h3>
+          <p>Use <strong>Changed rows</strong> to find changes reported by the audit. Use <strong>Rows needing review</strong> to find rows the audit flagged, such as ambiguous candidates or reported withdrawals. Rows with repeated identifiers remain separate.</p>
+          <p>The release columns show why each candidate matched. Review the full candidate list when a row is ambiguous. The withdrawn record can include reported replacement candidates for review.</p>
+          <p>The viewer accepts a JSON receipt up to 32 MiB. Use the original input table, release files, and manifest to rerun the audit.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <span>HGNC Release Audit</span>
+    <span>Human gene symbols and HGNC identifiers</span>
+  </footer>
+</body>
+</html>

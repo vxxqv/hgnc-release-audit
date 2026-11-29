@@ -40,7 +40,7 @@
       <div class="viewer-head">
         <div>
           <h2 id="viewer-title">Release comparison</h2>
-          <p id="report-source">Open a receipt or inspect the worked example.</p>
+          <p id="report-source" aria-live="polite" aria-atomic="true">Open a receipt or inspect the worked example.</p>
         </div>
         <div class="actions">
           <button id="open-local" type="button" class="primary" aria-describedby="local-note">Open receipt</button>
@@ -125,13 +125,14 @@
       </div>
       <div class="guide-content">
         <section aria-labelledby="install-title">
-          <h3 id="install-title">Build from source</h3>
-          <p>From the repository root, use Go 1.25 or newer.</p>
+          <h3 id="install-title">Install the CLI</h3>
+          <p>Download the binary for your system from <a href="https://github.com/vxxqv/hgnc-release-audit/releases">GitHub Releases</a>. To build it yourself, get the <a href="https://github.com/vxxqv/hgnc-release-audit">source repository</a> and run this command from its root with Go 1.25 or newer.</p>
           <pre><code>go build ./cmd/hgnc-release-audit</code></pre>
         </section>
         <section aria-labelledby="audit-title">
           <h3 id="audit-title">Compare two releases</h3>
-          <p>Supply the directory holding the files pinned in the manifest. The example TSV uses <code>row_id</code>, <code>kind</code> (<code>symbol</code> or <code>hgnc_id</code>), and <code>identifier</code>. Extra columns are permitted. If <code>row_id</code> is absent, the audit uses the input line number.</p>
+          <p>For the worked example, follow the <a href="https://github.com/vxxqv/hgnc-release-audit/blob/main/examples/README.md">example setup</a> and download the files pinned in its manifest from the <a href="https://www.genenames.org/download/archive/">official HGNC archive</a>. Pass the directory holding those files to <code>--sources</code>.</p>
+          <p>The example TSV uses <code>row_id</code>, <code>kind</code> (<code>symbol</code> or <code>hgnc_id</code>), and <code>identifier</code>. Extra columns are permitted. If <code>row_id</code> is absent, the audit uses the input line number.</p>
           <pre><code>./hgnc-release-audit audit --manifest examples/sources.json --sources /path/to/archives --baseline 2024-10-01 --candidate 2026-10-06 --results examples/results.tsv --memberships examples/memberships.tsv --output receipt.json</code></pre>
           <p>On Windows, run <code>.\hgnc-release-audit.exe</code>. Omit <code>--output</code> to write JSON to standard output. Add <code>--fail-on-attention</code> to write the receipt and exit with status <code>1</code> when any row needs review. The audit exits with <code>2</code> on errors.</p>
         </section>

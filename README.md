@@ -1,6 +1,6 @@
 # HGNC Release Audit
 
-[![CI](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml) [![Versioned Zenodo archive](https://zenodo.org/badge/DOI/10.5281/zenodo.24660314.svg)](https://doi.org/10.5281/zenodo.24660314)
+[![CI](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml) [![Software archive](https://zenodo.org/badge/DOI/10.5281/zenodo.24660313.svg)](https://doi.org/10.5281/zenodo.24660313)
 
 See which rows in a saved results table change when the underlying gene nomenclature release changes. HGNC Release Audit compares two explicitly pinned HGNC archive pairs, keeps every input row, and shows which identifiers remain stable, match multiple accessions, or have an explicit withdrawal record.
 
@@ -43,7 +43,7 @@ Use `check-pairs` when your exported table already supplies both a symbol and it
 
 ## Scope
 
-The first release supports human HGNC identifiers and symbol metadata. It compares exactly the archived evidence it was given. Annotation identity and join coverage support review of an existing results table. Statistical significance, the suitability of the original measurements, enrichment, and biological interpretations are outside the audit.
+The tool supports human HGNC identifiers and symbol metadata. It compares exactly the archived evidence it was given. Annotation identity and join coverage support review of an existing results table. Statistical significance, the suitability of the original measurements, enrichment, and biological interpretations are outside the audit.
 
 - [Reproduce the archived example](examples/README.md)
 - [Input details and receipt format](docs/receipt.md)

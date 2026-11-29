@@ -17,7 +17,7 @@ import (
 	"github.com/vxxqv/hgnc-release-audit/internal/snapshot"
 )
 
-const version = "0.1.0"
+const version = "0.2.0"
 const maxReportBytes = 32 * 1024 * 1024
 
 type inputs struct {

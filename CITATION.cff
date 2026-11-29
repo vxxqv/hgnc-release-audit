@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: Cite the release that produced your audit receipt and identify the HGNC snapshots used.
 title: HGNC Release Audit
 type: software
-version: 0.1.0
+version: 0.2.0
 authors:
   - family-names: Patni
     given-names: Vivaan

@@ -3,6 +3,8 @@ message: Cite the release that produced your audit receipt and identify the HGNC
 title: HGNC Release Audit
 type: software
 version: 0.2.0
+doi: 10.5281/zenodo.24663461
+date-released: 2026-11-29
 authors:
   - family-names: Patni
     given-names: Vivaan

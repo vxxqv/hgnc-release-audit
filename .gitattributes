@@ -1,0 +1,3 @@
+examples/*.json text eol=lf
+examples/*.tsv text eol=lf
+site/examples/*.json text eol=lf

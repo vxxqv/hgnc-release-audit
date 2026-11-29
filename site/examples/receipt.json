@@ -1,0 +1,377 @@
+{
+  "format": "hgnc-release-audit/report-v1",
+  "source_manifest_sha256": "78421a0c6aea0535993e39cf66d29d961cf121d3f1ecb528e03199fccdd039a1",
+  "results_sha256": "c82784c6754a66013d39a73f4af6e2301ec80f02c7b900e4e39634dd03bb83e6",
+  "sources": {
+    "format": "hgnc-release-audit/sources-v1",
+    "provider": "HGNC",
+    "taxonomyId": 9606,
+    "license": "CC0-1.0",
+    "archive": "https://hgnc.genenames.org/download/archive/",
+    "licenseUrl": "https://hgnc.genenames.org/about/license/",
+    "snapshots": [
+      {
+        "date": "2024-10-01",
+        "approved": {
+          "file": "hgnc_complete_set_2024-10-01.txt",
+          "generation": "1729278070886076",
+          "bytes": 16204004,
+          "sha256": "517a9f4e3dff5a2d5b4fe806f955a2714797a2877b43efd0a6baa0ac4f1ecb6e",
+          "md5Base64": "xmDUj+LCxK+ef9lpRiDDxA=="
+        },
+        "withdrawn": {
+          "file": "withdrawn_2024-10-01.tsv",
+          "generation": "1727794484232390",
+          "bytes": 253407,
+          "sha256": "c31dddc1d51163bcb4df3fbcfb3f8a7107eb9e36e057e9a7cfc373205691d8a7",
+          "md5Base64": "euFCNWkXyVSOclRx7HnJhg=="
+        }
+      },
+      {
+        "date": "2026-10-06",
+        "approved": {
+          "file": "hgnc_complete_set_2026-10-06.tsv",
+          "generation": "1791293906485185",
+          "bytes": 16973125,
+          "sha256": "8bf6f686e640dbc864a346484626953621b0500d900d26cd085a35c2782d725d",
+          "md5Base64": "r0P9VqZK1XwPzHLW72XlFg=="
+        },
+        "withdrawn": {
+          "file": "withdrawn_2026-10-06.tsv",
+          "generation": "1791293905928029",
+          "bytes": 258994,
+          "sha256": "9328a7361ed5149bf7901cae52c6c30b832b8ec55af22146ea296081278a3140",
+          "md5Base64": "wH6r6/xyhMcIzAlrt4LfUQ=="
+        }
+      }
+    ]
+  },
+  "comparison": {
+    "baseline": "2024-10-01",
+    "candidate": "2026-10-06"
+  },
+  "rows": [
+    {
+      "row_id": "r1",
+      "line": 2,
+      "kind": "symbol",
+      "identifier": "N6AMT1",
+      "weight": "1.25",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "N6AMT1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "HEMK2",
+            "matchedBy": [
+              "previous_symbol"
+            ]
+          }
+        ]
+      },
+      "changes": [
+        "approved_symbol_changed",
+        "match_evidence_changed"
+      ],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r2",
+      "line": 3,
+      "kind": "symbol",
+      "identifier": "N6AMT1",
+      "weight": "0.75",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "N6AMT1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "HEMK2",
+            "matchedBy": [
+              "previous_symbol"
+            ]
+          }
+        ]
+      },
+      "changes": [
+        "approved_symbol_changed",
+        "match_evidence_changed"
+      ],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r3",
+      "line": 4,
+      "kind": "symbol",
+      "identifier": "BRCA1",
+      "weight": "1.00",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:1100",
+            "symbol": "BRCA1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:1100",
+            "symbol": "BRCA1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          }
+        ]
+      },
+      "changes": [],
+      "needs_attention": false
+    },
+    {
+      "row_id": "r4",
+      "line": 5,
+      "kind": "hgnc_id",
+      "identifier": "HGNC:16021",
+      "weight": "2.00",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "N6AMT1",
+            "matchedBy": [
+              "stable_id"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:16021",
+            "symbol": "HEMK2",
+            "matchedBy": [
+              "stable_id"
+            ]
+          }
+        ]
+      },
+      "changes": [
+        "approved_symbol_changed"
+      ],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r5",
+      "line": 6,
+      "kind": "symbol",
+      "identifier": "PDK1",
+      "weight": "9.00",
+      "before": {
+        "state": "ambiguous",
+        "matches": [
+          {
+            "id": "HGNC:8809",
+            "symbol": "PDK1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          },
+          {
+            "id": "HGNC:8816",
+            "symbol": "PDPK1",
+            "matchedBy": [
+              "alias"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "ambiguous",
+        "matches": [
+          {
+            "id": "HGNC:8809",
+            "symbol": "PDK1",
+            "matchedBy": [
+              "approved_symbol"
+            ]
+          },
+          {
+            "id": "HGNC:8816",
+            "symbol": "PDPK1",
+            "matchedBy": [
+              "alias"
+            ]
+          }
+        ]
+      },
+      "changes": [],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r6",
+      "line": 7,
+      "kind": "hgnc_id",
+      "identifier": "HGNC:10458",
+      "weight": "11.00",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:10458",
+            "symbol": "RSC1A1",
+            "matchedBy": [
+              "stable_id"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "merged_or_split",
+        "matches": [],
+        "withdrawal": {
+          "id": "HGNC:10458",
+          "symbol": "RSC1A1",
+          "status": "Merged/Split",
+          "replacements": [
+            {
+              "id": "HGNC:24578",
+              "symbol": "DDI2",
+              "status": "Approved"
+            }
+          ]
+        }
+      },
+      "changes": [
+        "state_changed",
+        "candidate_ids_changed",
+        "withdrawal_changed"
+      ],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r7",
+      "line": 8,
+      "kind": "hgnc_id",
+      "identifier": "HGNC:0",
+      "weight": "8.00",
+      "before": {
+        "state": "not_seen",
+        "matches": []
+      },
+      "after": {
+        "state": "not_seen",
+        "matches": []
+      },
+      "changes": [],
+      "needs_attention": true
+    },
+    {
+      "row_id": "r8",
+      "line": 9,
+      "kind": "hgnc_id",
+      "identifier": "HGNC:37464",
+      "weight": "12.00",
+      "before": {
+        "state": "unique",
+        "matches": [
+          {
+            "id": "HGNC:37464",
+            "symbol": "FAM197Y1",
+            "matchedBy": [
+              "stable_id"
+            ]
+          }
+        ]
+      },
+      "after": {
+        "state": "withdrawn",
+        "matches": [],
+        "withdrawal": {
+          "id": "HGNC:37464",
+          "symbol": "FAM197Y1",
+          "status": "Entry Withdrawn",
+          "replacements": []
+        }
+      },
+      "changes": [
+        "state_changed",
+        "candidate_ids_changed",
+        "withdrawal_changed"
+      ],
+      "needs_attention": true
+    }
+  ],
+  "summary": {
+    "rows": 8,
+    "changed": 5,
+    "needs_attention": 7
+  },
+  "options": {
+    "identifier_column": "identifier"
+  },
+  "group_impact": {
+    "membership_sha256": "8467e700988ff6929d7dce4460f58268cfd1547441ff717890f946e44f8e83a8",
+    "includePreviousSymbols": false,
+    "membershipCount": 2,
+    "weightProvided": true,
+    "groups": [
+      {
+        "groupId": "example-list",
+        "before": {
+          "rows": [
+            2,
+            3,
+            4,
+            5
+          ],
+          "weightSum": "5",
+          "missingWeightRows": []
+        },
+        "after": {
+          "rows": [
+            4,
+            5
+          ],
+          "weightSum": "3",
+          "missingWeightRows": []
+        },
+        "addedRows": [],
+        "removedRows": [
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

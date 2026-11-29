@@ -1,0 +1,44 @@
+{
+  "format": "hgnc-release-audit/sources-v1",
+  "provider": "HGNC",
+  "taxonomyId": 9606,
+  "license": "CC0-1.0",
+  "archive": "https://hgnc.genenames.org/download/archive/",
+  "licenseUrl": "https://hgnc.genenames.org/about/license/",
+  "snapshots": [
+    {
+      "date": "2024-10-01",
+      "approved": {
+        "file": "hgnc_complete_set_2024-10-01.txt",
+        "generation": "1729278070886076",
+        "bytes": 16204004,
+        "md5Base64": "xmDUj+LCxK+ef9lpRiDDxA==",
+        "sha256": "517a9f4e3dff5a2d5b4fe806f955a2714797a2877b43efd0a6baa0ac4f1ecb6e"
+      },
+      "withdrawn": {
+        "file": "withdrawn_2024-10-01.tsv",
+        "generation": "1727794484232390",
+        "bytes": 253407,
+        "md5Base64": "euFCNWkXyVSOclRx7HnJhg==",
+        "sha256": "c31dddc1d51163bcb4df3fbcfb3f8a7107eb9e36e057e9a7cfc373205691d8a7"
+      }
+    },
+    {
+      "date": "2026-10-06",
+      "approved": {
+        "file": "hgnc_complete_set_2026-10-06.tsv",
+        "generation": "1791293906485185",
+        "bytes": 16973125,
+        "md5Base64": "r0P9VqZK1XwPzHLW72XlFg==",
+        "sha256": "8bf6f686e640dbc864a346484626953621b0500d900d26cd085a35c2782d725d"
+      },
+      "withdrawn": {
+        "file": "withdrawn_2026-10-06.tsv",
+        "generation": "1791293905928029",
+        "bytes": 258994,
+        "md5Base64": "wH6r6/xyhMcIzAlrt4LfUQ==",
+        "sha256": "9328a7361ed5149bf7901cae52c6c30b832b8ec55af22146ea296081278a3140"
+      }
+    }
+  ]
+}

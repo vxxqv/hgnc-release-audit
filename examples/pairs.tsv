@@ -1,0 +1,6 @@
+row_id	symbol	hgnc_id
+approved	BRCA1	HGNC:1100
+rename	C2orf50	HGNC:26324
+ambiguous	OXR1	HGNC:15822
+conflicting	BRCA1	HGNC:15822
+unknown	BRCA1	HGNC:0

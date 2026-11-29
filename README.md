@@ -1,5 +1,7 @@
 # HGNC Release Audit
 
+[![CI](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/vxxqv/hgnc-release-audit/actions/workflows/ci.yml) [![Versioned Zenodo archive](https://zenodo.org/badge/DOI/10.5281/zenodo.24660314.svg)](https://doi.org/10.5281/zenodo.24660314)
+
 See which rows in a saved results table change when the underlying gene nomenclature release changes. HGNC Release Audit compares two explicitly pinned HGNC archive pairs, keeps every input row, and shows which identifiers remain stable, match multiple accessions, or have an explicit withdrawal record.
 
 [Documentation and interactive example](https://vxxqv.github.io/hgnc-release-audit/) · [Release downloads](https://github.com/vxxqv/hgnc-release-audit/releases)

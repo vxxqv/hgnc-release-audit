@@ -46,7 +46,23 @@ def run(binary, expected, *arguments):
     return result.stdout.decode("utf-8").strip()
 
 
-def smoke(archives, version):
+def replay_archived_pairs(binary, folder, archives):
+    manifest = ROOT / "examples/pairs-sources.json"
+    pairs = ROOT / "examples/pairs.tsv"
+    receipt = folder / "archived-pair-receipt.json"
+    common = ["--manifest", manifest, "--sources", archives.resolve(), "--pairs", pairs]
+    run(binary, 1, "check-pairs", *common, "--baseline", "2024-07-02",
+        "--candidate", "2024-10-01", "--output", receipt)
+    actual = receipt.read_bytes()
+    if actual != (ROOT / "site/examples/pairs.json").read_bytes():
+        raise ValueError("The archived five-row example differs from the published viewer receipt")
+    run(binary, 0, "verify", *common, "--receipt", receipt)
+    receipt.write_bytes(actual + b" ")
+    run(binary, 2, "verify", *common, "--receipt", receipt)
+    print("The real HGNC archives reproduced the five-row receipt; edited receipt bytes were rejected.")
+
+
+def smoke(archives, version, hgnc_archives=None):
     if not re.fullmatch(r"dev|v[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Version must be dev or vMAJOR.MINOR.PATCH")
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
@@ -100,6 +116,8 @@ def smoke(archives, version):
         legacy_receipt = folder / "legacy-receipt.json"
         run(binary, 0, "audit", *common, *dates, *results, "--output", legacy_receipt)
         run(binary, 0, "verify", *common, *results, "--receipt", legacy_receipt)
+        if hgnc_archives is not None:
+            replay_archived_pairs(binary, folder, hgnc_archives)
     print(f"{bundle.name} passed paired and single-column receipt checks")
 
 
@@ -107,5 +125,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archives", required=True, type=Path)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--hgnc-archives", type=Path, help="replay the real five-row example using four local HGNC archives")
     options = parser.parse_args()
-    smoke(options.archives.resolve(), options.version)
+    smoke(options.archives.resolve(), options.version, options.hgnc_archives)

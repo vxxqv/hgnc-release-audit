@@ -2,21 +2,89 @@
 
 Use `check-pairs` to audit a table that already has the two identifiers on each row. For example, an output row can contain `BRCA1` and `HGNC:15822`. The symbol and accession each identify an approved record, but their records differ. Checking each column in isolation misses that conflict. [HGNC symbol report fields](https://www.genenames.org/help/symbol-report/) · [HGNChelper discussion of ambiguous symbols](https://github.com/waldronlab/HGNChelper/issues/19#issuecomment-1788972846)
 
-## Run the example
+## Install the pinned binary
 
-From the checkout root, run `go build -o hgnc-release-audit ./cmd/hgnc-release-audit`. On Windows, build with `-o hgnc-release-audit.exe` and run `./hgnc-release-audit.exe`. Create an `archives` directory and save all four files using the filenames below. [Pinned snapshot metadata](../examples/pairs-sources.json) · [HGNC archive and field definitions](https://www.genenames.org/download/archive/)
+Use the [v0.2.0 tagged source](https://github.com/vxxqv/hgnc-release-audit/tree/v0.2.0) for the example input and manifest. From its root, download and check the archive for your platform. The commands below cover Linux and Windows x86-64. On another platform, choose its asset from the same release, verify its entry in `SHA256SUMS.txt`, and use its executable path in the replay. [v0.2.0 release](https://github.com/vxxqv/hgnc-release-audit/releases/tag/v0.2.0)
+
+```sh
+git clone --depth 1 --branch v0.2.0 https://github.com/vxxqv/hgnc-release-audit.git
+cd hgnc-release-audit
+```
+
+**Linux Bash**
+
+```bash
+(
+    set -euo pipefail
+    asset=hgnc-release-audit-v0.2.0-linux-amd64.tar.gz
+    mkdir -p build/pair-release
+    cd build/pair-release
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' \
+        --output "$asset" "https://github.com/vxxqv/hgnc-release-audit/releases/download/v0.2.0/$asset"
+    printf '%s  %s\n' '78b8656059c4f2afaf9a9f2104c3d269f8fe31097c530df358e962421c1c3663' "$asset" | sha256sum --check --strict -
+    tar -xzf "$asset" hgnc-release-audit
+    ./hgnc-release-audit --version
+)
+```
+
+**Windows PowerShell**
+
+```powershell
+$folder = 'build/pair-release'
+$asset = 'hgnc-release-audit-v0.2.0-windows-amd64.zip'
+New-Item -ItemType Directory -Path $folder -Force | Out-Null
+$zip = Join-Path $folder $asset
+Invoke-WebRequest -Uri "https://github.com/vxxqv/hgnc-release-audit/releases/download/v0.2.0/$asset" -OutFile $zip -ErrorAction Stop
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne 'a9d88892eaae523f75f29065fd0fc316f786c34398a7929404fb89987414d21d') {
+    throw 'The downloaded archive does not match the published SHA-256.'
+}
+Expand-Archive -LiteralPath $zip -DestinationPath $folder -ErrorAction Stop
+& (Join-Path $folder 'hgnc-release-audit.exe') --version
+```
+
+Both commands print `hgnc-release-audit 0.2.0`.
+
+## Save the pinned HGNC files
+
+Create an `archives` directory and save all four files using the filenames below. The manifest pins their contents and `check-pairs` verifies them before auditing. [Pinned snapshot metadata](../examples/pairs-sources.json) · [HGNC archive and field definitions](https://www.genenames.org/download/archive/)
 
 | Release | Approved records | Withdrawn records |
 | --- | --- | --- |
 | 2024-07-02 | [hgnc_complete_set_2024-07-02.txt](https://storage.googleapis.com/public-download-files/hgnc/archive/archive/quarterly/tsv/hgnc_complete_set_2024-07-02.txt?generation=1727794489558035) | [withdrawn_2024-07-02.txt](https://storage.googleapis.com/public-download-files/hgnc/archive/archive/quarterly/tsv/withdrawn_2024-07-02.txt?generation=1727794473120450) |
 | 2024-10-01 | [hgnc_complete_set_2024-10-01.txt](https://storage.googleapis.com/public-download-files/hgnc/archive/archive/quarterly/tsv/hgnc_complete_set_2024-10-01.txt?generation=1729278070886076) | [withdrawn_2024-10-01.tsv](https://storage.googleapis.com/public-download-files/hgnc/archive/archive/quarterly/tsv/withdrawn_2024-10-01.tsv?generation=1727794484232390) |
 
-```sh
-./hgnc-release-audit check-pairs --manifest examples/pairs-sources.json --sources archives --baseline 2024-07-02 --candidate 2024-10-01 --pairs examples/pairs.tsv --output pair-receipt.json
-./hgnc-release-audit verify --manifest examples/pairs-sources.json --sources archives --pairs examples/pairs.tsv --receipt pair-receipt.json
+## Replay offline
+
+Run from the tagged source root with a new output filename. Both commands read the executable's inputs from disk.
+
+**Linux Bash**
+
+```bash
+(
+    set -euo pipefail
+    cli=./build/pair-release/hgnc-release-audit
+    status=0
+    "$cli" check-pairs --manifest examples/pairs-sources.json --sources archives \
+        --baseline 2024-07-02 --candidate 2024-10-01 --pairs examples/pairs.tsv \
+        --output pair-receipt.json || status=$?
+    test "$status" -eq 1
+    "$cli" verify --manifest examples/pairs-sources.json --sources archives \
+        --pairs examples/pairs.tsv --receipt pair-receipt.json
+)
 ```
 
-The first command exits `1` and writes a valid report. The second exits `0` when it reproduces that report byte for byte. The input table is synthetic. The archive evidence includes the official change from `C2orf50` to `CIMIP5` for `HGNC:26324`, and the use of `OXR1` as both the approved symbol for `HGNC:15822` and an alias for `HGNC:4848`. [HGNC announcement of the rename](https://blog.genenames.org/hgnc/2024/10/25/Autumn_Newsletter_2024) · [HGNC discussion of the OXR1 collision](https://www.genenames.org/files/PMID34626580.pdf)
+**Windows PowerShell**
+
+```powershell
+$cli = './build/pair-release/hgnc-release-audit.exe'
+$inputs = @('--manifest', 'examples/pairs-sources.json', '--sources', 'archives', '--pairs', 'examples/pairs.tsv')
+& $cli check-pairs @inputs --baseline 2024-07-02 --candidate 2024-10-01 --output pair-receipt.json
+if ($LASTEXITCODE -ne 1) { throw 'Expected a pair receipt with findings and exit 1.' }
+& $cli verify @inputs --receipt pair-receipt.json
+if ($LASTEXITCODE -ne 0) { throw 'The saved receipt did not replay.' }
+```
+
+`check-pairs` exits `1` and writes a valid report with five rows, four needing review. `verify` exits `0` when it reproduces the report byte for byte. The input rows are synthetic. The archive evidence includes the official change from `C2orf50` to `CIMIP5` for `HGNC:26324`, and the use of `OXR1` as both the approved symbol for `HGNC:15822` and an alias for `HGNC:4848`. [HGNC announcement of the rename](https://blog.genenames.org/hgnc/2024/10/25/Autumn_Newsletter_2024) · [HGNC discussion of the OXR1 collision](https://www.genenames.org/files/PMID34626580.pdf)
 
 | Example row | July finding | October finding |
 | --- | --- | --- |

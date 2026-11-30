@@ -39,7 +39,7 @@ An optional `--memberships` TSV contains `group_id` and `hgnc_id` columns. The a
 
 ## Check symbol and accession pairs
 
-Use `check-pairs` when your exported table already supplies both a symbol and its intended HGNC accession. The receipt shows where they agree, where an older or ambiguous symbol still supports the accession, and where the symbol only supports other accessions. Every finding retains the separate symbol and accession evidence from both releases. [Run the paired-column example](docs/check-pairs.md)
+Use `check-pairs` when your exported table already supplies both a symbol and its intended HGNC accession. The receipt shows where they agree, where an older or ambiguous symbol still supports the accession, and where the symbol only supports other accessions. Every finding retains the separate symbol and accession evidence from both releases. [Replay the paired example with a verified v0.2.0 binary](docs/check-pairs.md)
 
 ## Scope
 

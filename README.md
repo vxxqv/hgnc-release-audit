@@ -45,7 +45,7 @@ Use `check-pairs` when your exported table already supplies both a symbol and it
 
 The tool supports human HGNC identifiers and symbol metadata. It compares exactly the archived evidence it was given. Annotation identity and join coverage support review of an existing results table. Statistical significance, the suitability of the original measurements, enrichment, and biological interpretations are outside the audit.
 
-- [Versioned source archive for 0.2.0](https://doi.org/10.5281/zenodo.24663461)
+- [Versioned source archive for 0.2.1](https://doi.org/10.5281/zenodo.24665757)
 - [Reproduce the archived example](examples/README.md)
 - [Input details and receipt format](docs/receipt.md)
 - [License](LICENSE) · [Citation](CITATION.cff) · [Contributing](CONTRIBUTING.md) · [Security policy](SECURITY.md)

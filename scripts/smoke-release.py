@@ -62,7 +62,7 @@ def replay_archived_pairs(binary, folder, archives):
     print("The real HGNC archives reproduced the five-row receipt; edited receipt bytes were rejected.")
 
 
-def smoke(archives, version, hgnc_archives=None):
+def smoke(archives, version, hgnc_archives=None, *, target=None):
     if not re.fullmatch(r"dev|v[0-9]+\.[0-9]+\.[0-9]+", version):
         raise ValueError("Version must be dev or vMAJOR.MINOR.PATCH")
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
@@ -76,8 +76,11 @@ def smoke(archives, version, hgnc_archives=None):
     architecture = architectures.get(platform.machine().lower())
     if system not in {"darwin", "linux", "windows"} or architecture is None:
         raise ValueError("Host operating system or architecture is unsupported")
+    host_target = f"{system}-{architecture}"
+    if target is not None and target != host_target:
+        raise ValueError(f"Release target {target} needs a matching native host. Detected {host_target}.")
     extension = ".zip" if system == "windows" else ".tar.gz"
-    bundle = archives / f"hgnc-release-audit-{version}-{system}-{architecture}{extension}"
+    bundle = archives / f"hgnc-release-audit-{version}-{host_target}{extension}"
     checksums = dict(line.split(maxsplit=1)[::-1] for line in (archives / "SHA256SUMS.txt").read_text("ascii").splitlines())
     with bundle.open("rb") as stream:
         if file_digest(stream, "sha256").hexdigest() != checksums.get(bundle.name):
@@ -125,6 +128,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archives", required=True, type=Path)
     parser.add_argument("--version", required=True)
+    parser.add_argument("--target", metavar="OS-ARCH", help="require this native host target, for example windows-amd64")
     parser.add_argument("--hgnc-archives", type=Path, help="replay the real five-row example using four local HGNC archives")
     options = parser.parse_args()
-    smoke(options.archives.resolve(), options.version, options.hgnc_archives)
+    smoke(options.archives.resolve(), options.version, options.hgnc_archives, target=options.target)
